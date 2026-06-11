@@ -1,150 +1,248 @@
-# Vietnamese Sentiment Analysis Dataset Cleaning
+# Phân loại cảm xúc tiếng Việt bằng LSTM
 
-Công cụ làm sạch dataset phân loại cảm xúc tiếng Việt cho bài toán LSTM.
+![Phân phối nhãn](ket-qua/train-lan-2-bo-sung-neutral/dataset_label_distribution.png)
 
-## Cấu trúc thư mục
+![Lịch sử huấn luyện](ket-qua/train-lan-2-bo-sung-neutral/training_history.png)
 
+![Confusion matrix và F1-score](ket-qua/train-lan-2-bo-sung-neutral/confusion_matrix_f1.png)
+
+Dự án phân loại cảm xúc tiếng Việt bằng mô hình LSTM với 3 nhãn:
+
+- `0` - negative
+- `1` - neutral
+- `2` - positive
+
+Dataset gốc nằm trong `origin-dataset/`. Script hỗ trợ làm sạch dataset nằm trong `script-ho-tro/`. Dataset đã làm sạch được xuất ra `outputs/clean-dataset/` để dùng cho notebook huấn luyện hoặc upload lên Kaggle.
+
+## Cấu Trúc Project
+
+```text
+DATASET_LSTM_THDEEPLEARNING/
++-- README.md
++-- lstm-sentiment-training.ipynb
++-- sentiment_gui.py
++-- run_GUI.bat
++-- requirements_gui.txt
++-- origin-dataset/
+|   +-- train.csv
+|   +-- validation.csv
+|   +-- test.csv
++-- script-ho-tro/
+|   +-- clean_dataset.py
+|   +-- run-clean-dataset.bat
+|   +-- requirements.txt
++-- outputs/
+|   +-- clean-dataset/
+|   |   +-- train.csv
+|   |   +-- validation.csv
+|   |   +-- test.csv
+|   |   +-- lstm-dataset.rar
+|   +-- docs/
+|       +-- all_cleaning_summary.csv
+|       +-- all_label_distribution.csv
+|       +-- train_cleaning_summary.csv
+|       +-- train_label_distribution.csv
+|       +-- validation_cleaning_summary.csv
+|       +-- validation_label_distribution.csv
+|       +-- test_cleaning_summary.csv
+|       +-- test_label_distribution.csv
++-- ket-qua/
 ```
-final-dataset/
-├── README.md
-├── requirements.txt
-├── clean_dataset.py
-├── origin-dataset/
-│   ├── train.csv
-│   ├── validation.csv
-│   └── test.csv
-└── outputs/
-    ├── clean-dataset/
-    │   ├── train.csv
-    │   ├── validation.csv
-    │   └── test.csv
-    └── docs/
-        ├── train_cleaning_summary.csv
-        ├── train_label_distribution.csv
-        ├── validation_cleaning_summary.csv
-        ├── validation_label_distribution.csv
-        ├── test_cleaning_summary.csv
-        ├── test_label_distribution.csv
-        ├── all_cleaning_summary.csv
-        └── all_label_distribution.csv
+
+## Dataset
+
+Ba file dữ liệu chính:
+
+- `origin-dataset/train.csv`
+- `origin-dataset/validation.csv`
+- `origin-dataset/test.csv`
+
+Mỗi file cần có các cột:
+
+- `sentence`: câu văn bản
+- `sentiment`: nhãn dạng số, gồm `0`, `1`, `2`
+- `sentiment_name`: tên nhãn, gồm `negative`, `neutral`, `positive`
+
+Dataset neutral bổ sung đã được phân bổ vào `train.csv`, `validation.csv`, `test.csv`. Sau khi bổ sung, tỉ lệ chia dữ liệu xấp xỉ `70/10/20`.
+
+## Làm Sạch Dataset
+
+Chạy trên Windows:
+
+```bat
+script-ho-tro\run-clean-dataset.bat
 ```
 
-## Yêu cầu
-
-- Python 3.8+
-- pip
-
-## Hướng dẫn cài đặt và chạy
-
-### Bước 1: Khởi tạo virtual environment
-
-**Trên Windows (PowerShell):**
+Hoặc chạy thủ công:
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
+.\.venv\Scripts\activate
+pip install -r script-ho-tro\requirements.txt
+python script-ho-tro\clean_dataset.py
 ```
 
-**Trên Windows (Command Prompt):**
+`script-ho-tro\clean_dataset.py` đọc input từ:
 
-```cmd
-python -m venv .venv
-.venv\Scripts\activate.bat
+```text
+origin-dataset/train.csv
+origin-dataset/validation.csv
+origin-dataset/test.csv
 ```
 
-**Trên macOS/Linux:**
+và ghi output vào:
 
-```bash
-python -m venv .venv
-source .venv/bin/activate
+```text
+outputs/clean-dataset/train.csv
+outputs/clean-dataset/validation.csv
+outputs/clean-dataset/test.csv
 ```
 
-### Bước 2: Cài đặt các thư viện phụ thuộc
+Script clean hiện thực hiện:
 
-```bash
-pip install -r requirements.txt
+- Bỏ dòng thiếu `sentence` hoặc `sentiment`
+- Bỏ dòng có `sentence` rỗng
+- Chuẩn hóa `sentiment` về dạng số nếu có thể
+- Xóa trùng lặp trước và sau khi clean text
+- Chuyển `sentence` về lowercase
+- Chuẩn hóa khoảng trắng
+- Xóa khoảng trắng thừa trước dấu câu và quanh dấu ngoặc
+- Chuẩn hóa token dạng `wzjwz123` thành `<MENTION>`
+- Tách từ tiếng Việt bằng `underthesea.word_tokenize`
+- Không xóa stopwords
+- Không stemming
+- Không tự động train model
+
+Lưu ý: requirements của script clean không có TensorFlow. TensorFlow chỉ cần cho notebook huấn luyện.
+
+## Huấn Luyện Model
+
+Notebook huấn luyện:
+
+```text
+lstm-sentiment-training.ipynb
 ```
 
-### Bước 3: Chuẩn bị dữ liệu
+Notebook hiện đọc dataset từ các Kaggle path:
 
-Đặt các file CSV vào thư mục `origin-dataset/`:
+```python
+Path("/kaggle/input/datasets/trnhqucan/lstm-dataset")
+Path("/kaggle/input/lstm-dataset")
+```
+
+Nếu train trên Kaggle, upload 3 file trong `outputs/clean-dataset/` làm Kaggle dataset:
 
 - `train.csv`
 - `validation.csv`
 - `test.csv`
 
-Mỗi file phải có ít nhất 2 cột: `sentence` (văn bản) và `sentiment` (nhãn cảm xúc)
+Nếu train local, thêm local path vào `CANDIDATE_DIRS` trong notebook:
 
-### Bước 4: Chạy script làm sạch
-
-```bash
-python clean_dataset.py
+```python
+CANDIDATE_DIRS = [
+    Path("outputs/clean-dataset"),
+    Path("origin-dataset"),
+    Path("/kaggle/input/datasets/trnhqucan/lstm-dataset"),
+    Path("/kaggle/input/lstm-dataset"),
+]
 ```
 
-### Bước 5: Kiểm tra kết quả
+Nên ưu tiên `outputs/clean-dataset` vì đây là dataset đã qua script clean.
 
-Sau khi chạy thành công, bạn sẽ thấy:
+## Train Bằng GPU
 
-**Dataset sạch:**
+Có thể train trên GPU Kaggle P100. Để tận dụng GPU tốt hơn với LSTM, nên tránh dùng `recurrent_dropout` trong layer `LSTM`, vì tuy giúp chống overfitting nhưng có thể làm mất kernel GPU tối ưu.
 
-- `outputs/clean-dataset/train.csv`
-- `outputs/clean-dataset/validation.csv`
-- `outputs/clean-dataset/test.csv`
+Model gợi ý nếu bị overfitting:
 
-**Báo cáo thống kê:**
+```python
+model = Sequential([
+    Input(shape=(MAX_LEN,)),
+    Embedding(input_dim=vocab_size, output_dim=64),
+    Dropout(0.3),
+    LSTM(64, dropout=0.3),
+    Dense(32, activation="relu"),
+    Dropout(0.5),
+    Dense(num_classes, activation="softmax")
+])
 
-- `outputs/docs/all_cleaning_summary.csv` - Tóm tắt số dòng trước/sau làm sạch
-- `outputs/docs/all_label_distribution.csv` - Phân phối nhãn cảm xúc trước/sau
-- Các file riêng cho từng dataset: `train_*`, `validation_*`, `test_*`
-
-## Các bước xử lý dữ liệu
-
-Script thực hiện các bước sau:
-
-1. Đọc file CSV
-2. Bỏ dòng thiếu `sentence` hoặc `sentiment`
-3. Xóa trùng lặp
-4. Chuyển text về lowercase
-5. Xóa khoảng trắng thừa (cả trước dấu câu)
-6. Chuẩn hóa token `wzjwz\d+` thành `<MENTION>`
-7. Giữ nguyên dấu câu cơ bản
-8. Giữ nguyên từ tiếng Anh
-9. Không xóa stopwords
-10. Không stemming
-11. Tách từ tiếng Việt bằng `underthesea`
-
-## Tắt virtual environment
-
-Khi hoàn thành, tắt virtual environment bằng:
-
-```bash
-deactivate
+model.compile(
+    optimizer=tf.keras.optimizers.Adam(learning_rate=5e-4),
+    loss="sparse_categorical_crossentropy",
+    metrics=["accuracy"]
+)
 ```
 
-## Ghi chú
+Callback gợi ý để giảm overfitting:
 
-- Script dùng đường dẫn tương đối, nên có thể di chuyển toàn bộ thư mục sang ổ đĩa khác mà không cần sửa code
-- Tất cả file output được mã hóa UTF-8 với BOM cho tương thích tốt nhất
-- Báo cáo CSV chi tiết giúp theo dõi quá trình xử lý từng bước
+```python
+callbacks = [
+    LearningRateLogger(),
+    EarlyStopping(monitor="val_loss", patience=2, restore_best_weights=True, verbose=1),
+    ReduceLROnPlateau(monitor="val_loss", factor=0.5, patience=1, min_lr=1e-6, verbose=1),
+    ModelCheckpoint(str(WORKING_DIR / "best_lstm.keras"), monitor="val_loss", save_best_only=True, verbose=0),
+]
+```
 
-## Lỗi thường gặp
+## GUI Dự Đoán
 
-### `ModuleNotFoundError: No module named 'underthesea'`
+File GUI:
 
-→ Chạy `pip install -r requirements.txt` để cài đặt đầy đủ
+```text
+sentiment_gui.py
+```
 
-### `Không tìm thấy file: origin-dataset/train.csv`
+Chạy trên Windows:
 
-→ Kiểm tra dữ liệu đã được đặt vào thư mục `origin-dataset/` chưa
+```bat
+run_GUI.bat
+```
 
-### Lỗi encoding
+Dependency GUI nằm trong:
 
-→ Đảm bảo file CSV được lưu với encoding UTF-8
+```text
+requirements_gui.txt
+```
 
-## Liên hệ
+## Kết Quả Và Báo Cáo
 
-Nếu gặp vấn đề, vui lòng kiểm tra lại:
+Thư mục `outputs/docs/` chứa báo cáo sau khi clean:
 
-- Cấu trúc thư mục
-- File CSV có cột `sentence` và `sentiment` không
-- Python version >= 3.8
+- `*_cleaning_summary.csv`: số dòng trước/sau clean và số dòng bị loại
+- `*_label_distribution.csv`: phân bố nhãn trước/sau clean
+- `all_cleaning_summary.csv`: tổng hợp cho train/validation/test
+- `all_label_distribution.csv`: tổng hợp phân bố nhãn
+
+Thư mục `ket-qua/` dùng để lưu kết quả train, hình ảnh history, report, confusion matrix và model artifacts theo từng lần train.
+
+## Lỗi Thường Gặp
+
+### Không cài được TensorFlow khi chạy clean dataset
+
+Script clean không cần TensorFlow. Hãy dùng:
+
+```powershell
+pip install -r script-ho-tro\requirements.txt
+```
+
+Không đưa TensorFlow vào requirements của script clean. Nếu cần train notebook local, nên dùng Python phù hợp với TensorFlow, thường là Python 3.10 hoặc 3.11.
+
+### Notebook không tìm thấy train.csv/validation.csv/test.csv
+
+Kiểm tra `CANDIDATE_DIRS` trong notebook. Nếu chạy local, thêm:
+
+```python
+Path("outputs/clean-dataset")
+```
+
+### ModuleNotFoundError: underthesea
+
+Chạy:
+
+```powershell
+pip install -r script-ho-tro\requirements.txt
+```
+
+### File CSV bị lỗi font
+
+Các file output được ghi với encoding `utf-8-sig`. Nếu mở bằng Excel, nên ưu tiên file trong `outputs/clean-dataset/` hoặc import CSV với UTF-8.
