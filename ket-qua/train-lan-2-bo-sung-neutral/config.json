@@ -1,0 +1,24 @@
+{
+  "version": "lstm_class_weight_auto_max_len",
+  "max_len": 29,
+  "max_len_percentile": 95,
+  "max_num_words": 30000,
+  "oov_token": "<OOV>",
+  "embed_dim": 64,
+  "lstm_units": 64,
+  "label_map": {
+    "0": "negative",
+    "1": "neutral",
+    "2": "positive"
+  },
+  "vocab_size": 2941,
+  "class_weight": {
+    "0": 0.8653521126760564,
+    "1": 1.6134453781512605,
+    "2": 0.8165869218500797
+  },
+  "test_loss": 0.3760327100753784,
+  "test_accuracy": 0.872323751449585,
+  "macro_f1": 0.8608631226666378,
+  "weighted_f1": 0.8712335450836025
+}

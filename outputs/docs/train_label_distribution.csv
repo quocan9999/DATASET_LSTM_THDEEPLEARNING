@@ -1,0 +1,7 @@
+﻿file_name,stage,sentiment,count
+train.csv,before_clean,0,5325
+train.csv,before_clean,1,2856
+train.csv,before_clean,2,5643
+train.csv,after_clean,0,5325
+train.csv,after_clean,1,2856
+train.csv,after_clean,2,5643

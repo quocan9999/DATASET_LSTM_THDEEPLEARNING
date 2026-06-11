@@ -1,0 +1,4 @@
+﻿file_name,original_rows,removed_missing_sentence_or_sentiment,removed_empty_sentence,removed_empty_sentiment_after_cast,removed_duplicates_before_clean,removed_empty_sentence_after_clean,removed_duplicates_after_clean,cleaned_rows,total_removed_rows
+train.csv,13824,0,0,0,0,0,0,13824,0
+validation.csv,1915,0,0,0,0,0,0,1915,0
+test.csv,3830,0,0,0,0,0,0,3830,0

@@ -1,0 +1,7 @@
+﻿file_name,stage,sentiment,count
+validation.csv,before_clean,0,705
+validation.csv,before_clean,1,405
+validation.csv,before_clean,2,805
+validation.csv,after_clean,0,705
+validation.csv,after_clean,1,405
+validation.csv,after_clean,2,805

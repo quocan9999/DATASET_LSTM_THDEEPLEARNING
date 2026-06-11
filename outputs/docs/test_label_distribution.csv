@@ -1,0 +1,7 @@
+﻿file_name,stage,sentiment,count
+test.csv,before_clean,0,1409
+test.csv,before_clean,1,831
+test.csv,before_clean,2,1590
+test.csv,after_clean,0,1409
+test.csv,after_clean,1,831
+test.csv,after_clean,2,1590
